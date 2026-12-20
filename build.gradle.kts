@@ -103,6 +103,10 @@ intellijPlatform {
             untilBuild = provider { null }
         }
         changeNotes = """
+            <h3>1.0.1</h3>
+            <ul>
+              <li>Plugin description: links to GitHub Sponsors and Ko-fi, and an email address for ideas and bug reports.</li>
+            </ul>
             <h3>1.0.0</h3>
             <ul>
               <li>First release: 3D view and plan of Sweet Home 3D (.sh3d) homes with furniture, rooms, walls with

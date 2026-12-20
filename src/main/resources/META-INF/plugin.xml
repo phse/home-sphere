@@ -34,7 +34,8 @@
   Sweet Home 3D files saved by version 5.3 or later are supported (they contain <code>Home.xml</code>); DXF in ASCII
   format. Sweet Home 3D is a registered trademark of its owner; this plugin is not affiliated with it.
 </p>
-<p>You can support it via GitHub Sponsors or buy me a coffee on Ko-fi.</p>
+<p>Like Home Sphere? You can support it via <a href="https://github.com/sponsors/phse">GitHub Sponsors</a> or <a href="https://ko-fi.com/phse_de">buy me a coffee on Ko-fi</a>. More tools at <a href="https://heckit.app">heckit.app</a>.</p>
+<p>Missing a feature, have an idea, or found a bug? I would love to hear from you: <a href="mailto:plugin-home-sphere@heckit.app">plugin-home-sphere@heckit.app</a>.</p>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
