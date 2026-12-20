@@ -1,0 +1,55 @@
+<idea-plugin>
+    <id>app.heckit.ide.homesphere</id>
+    <name>Home Sphere</name>
+    <vendor url="https://heckit.app">heck\it</vendor>
+
+    <description><![CDATA[
+<p>
+  Opens home and building plans right in the IDE, in <b>3D</b> and as a <b>plan</b> from above:
+  <b>Sweet Home 3D</b> homes (<b>.sh3d</b>), <b>IFC</b> building models (<b>.ifc</b>, from ArchiCAD, Revit, Allplan,
+  Vectorworks, FreeCAD …) and <b>DXF</b> drawings (<b>.dxf</b>).
+</p>
+<h3>Sweet Home 3D</h3>
+<ul>
+  <li>Furniture, rooms, walls with the openings of doors and windows, colors and textures.</li>
+  <li>Levels: see one level, a level with the levels below, or all of them; ceilings and furniture can be switched off.</li>
+</ul>
+<h3>IFC</h3>
+<ul>
+  <li>Storeys as levels, room names from the spaces, categories (walls, slabs, doors, windows, stairs, columns,
+      spaces, building services) to show and hide.</li>
+</ul>
+<h3>DXF</h3>
+<ul>
+  <li>Lines, polylines with arcs, circles, ellipses, splines, blocks and dimensions in their colors; texts that grow
+      with the zoom; layers to show and hide.</li>
+</ul>
+<h3>Plan</h3>
+<ul>
+  <li>A view from above, one level at a time, cut at 1.5 m like a floor plan, with the room names.</li>
+  <li>Page Up/Down or the arrow buttons step through the levels and keep the zoom.</li>
+  <li>The view follows when the file is saved again.</li>
+</ul>
+<p>
+  Sweet Home 3D files saved by version 5.3 or later are supported (they contain <code>Home.xml</code>); DXF in ASCII
+  format. Sweet Home 3D is a registered trademark of its owner; this plugin is not affiliated with it.
+</p>
+<p>You can support it via GitHub Sponsors or buy me a coffee on Ko-fi.</p>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.jcef</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- In der Haupt-plugin.xml, damit der Marketplace das Plugin für diese Dateien vorschlägt -->
+        <fileType name="Sweet Home 3D" implementationClass="app.heckit.ide.homesphere.Sh3dFileType"
+                  fieldName="INSTANCE" extensions="sh3d"/>
+        <fileType name="IFC" implementationClass="app.heckit.ide.homesphere.IfcFileType"
+                  fieldName="INSTANCE" extensions="ifc"/>
+        <fileType name="DXF drawing" implementationClass="app.heckit.ide.homesphere.DxfFileType"
+                  fieldName="INSTANCE" extensions="dxf"/>
+        <fileEditorProvider implementation="app.heckit.ide.homesphere.HomeEditorProvider"/>
+        <postStartupActivity implementation="app.heckit.ide.homesphere.ScreenshotStarter"/>
+        <errorHandler implementation="com.intellij.diagnostic.JetBrainsMarketplaceErrorReportSubmitter"/>
+    </extensions>
+</idea-plugin>

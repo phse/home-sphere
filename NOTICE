@@ -1,0 +1,10 @@
+Home Sphere
+Copyright 2026 Peter Heck (heck\it, https://heckit.app)
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Sweet Home 3D is a registered trademark of its owner. This plugin is not affiliated with Sweet Home 3D.
+
+Bundled third-party software (in the viewer, homesphere-web/):
+- three.js (MIT License, https://threejs.org)
+- web-ifc (Mozilla Public License 2.0, https://github.com/ThatOpen/engine_web-ifc); its source is available there
+- dxf-parser (MIT License, https://github.com/gdsestimating/dxf-parser)

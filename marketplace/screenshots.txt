@@ -1,0 +1,6 @@
+# Marketplace-Screenshots: bildname: pfad im Demo-Projekt [dark] [plan] [up:n] [layers] [furniture-off]
+01-sh3d: demo-house.sh3d
+02-plan: demo-house.sh3d plan
+03-ifc-dark: demo-house.ifc dark
+04-ifc-categories: demo-house.ifc plan layers
+05-dxf-dark: demo-house.dxf dark
