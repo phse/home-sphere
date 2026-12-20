@@ -5,7 +5,7 @@
 JetBrains IDE plugin that opens home and building plans in a 3D view and as a plan from above:
 Sweet Home 3D homes (`.sh3d`), IFC building models (`.ifc`) and DXF drawings (`.dxf`).
 
-ID `app.heckit.ide.homesphere` · Source: [github.com/phse/home-sphere](https://github.com/phse/home-sphere) · Support: [GitHub Sponsors](https://github.com/sponsors/phse) or [Ko-fi](https://ko-fi.com/phse_de)
+ID `app.heckit.ide.homesphere` · [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37536-home-sphere) · Source: [github.com/phse/home-sphere](https://github.com/phse/home-sphere) · Support: [GitHub Sponsors](https://github.com/sponsors/phse) or [Ko-fi](https://ko-fi.com/phse_de)
 
 Sweet Home 3D is a registered trademark of its owner. This plugin is not affiliated with Sweet Home 3D.
 
