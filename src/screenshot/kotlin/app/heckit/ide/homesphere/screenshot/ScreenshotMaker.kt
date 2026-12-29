@@ -20,11 +20,20 @@ import javax.swing.JFrame
 /**
  * Erzeugt Screenshots in der Sandbox-IDE (./gradlew runIde -Pscreenshots=<ordner>). Zeichnet den Frame selbst in ein
  * Bild, braucht also keine Bildschirmaufnahme-Rechte. Die Schritte stehen in marketplace/screenshots.txt, je Zeile
- * `bildname: pfad [dark] [plan] [up:n] [layers] [furniture-off]`: `plan` schaltet auf den Plan, `up:n` geht n Ebenen
- * hinauf, `layers` öffnet die Layer-/Kategorienliste. Ist nur in Builds mit -Pscreenshots enthalten.
+ * `bildname: pfad [dark] [plan] [up:n] [layers] [furniture-off] [free:x1,y1,x2,y2] [wall:x,y]`: `plan` schaltet auf den
+ * Plan, `up:n` geht n Ebenen hinauf, `layers` öffnet die Layer-/Kategorienliste, `free` misst frei zwischen zwei Punkten,
+ * `wall` hält die Maße einer Wandseite fest (Stellen als Anteil der Hausbreite und -tiefe, 0 bis 1). Ist nur in Builds mit -Pscreenshots enthalten.
  */
 object ScreenshotMaker {
     private const val SCALE = 2.0
+
+    /** Klicks im Plan: Die Gesamtmaße am Rand (längste Linien) sagen, wo das Haus auf dem Bildschirm liegt. */
+    private const val POINTER = "setTimeout(() => {" +
+        "const boxes = [...document.querySelectorAll('#dims .edge .dim')].map(line => line.getBoundingClientRect());" +
+        "const h = boxes.reduce((p, q) => q.width > p.width ? q : p), v = boxes.reduce((p, q) => q.height > p.height ? q : p);" +
+        "const canvas = document.querySelector('#view canvas');" +
+        "const point = (x, y) => ['pointermove', 'pointerdown', 'pointerup'].forEach(type => canvas.dispatchEvent(new PointerEvent(type," +
+        "{ bubbles: true, button: 0, pointerId: 1, clientX: h.left + x * h.width, clientY: v.top + y * v.height })));"
     private val log = logger<ScreenshotMaker>()
 
     @JvmStatic
@@ -73,7 +82,16 @@ object ScreenshotMaker {
                     repeat(n) { append("document.getElementById('next').click();") }
                 }
                 if ("furniture-off" in words) append("document.getElementById('furniture').click();")
-                if ("layers" in words) append("document.getElementById('layers').click();")
+                if ("layers" in words) append("setTimeout(() => document.getElementById('layers').click(), 700);")
+                val free = words.filter { it.startsWith("free:") }.map { it.removePrefix("free:") }
+                val wall = words.firstOrNull { it.startsWith("wall:") }?.removePrefix("wall:")
+                if (free.isNotEmpty() || wall != null) {
+                    append(POINTER)
+                    if (free.isNotEmpty()) append("document.getElementById('distance').click();")
+                    for (points in free) points.split(',').chunked(2).forEach { (x, y) -> append("point($x,$y);") }
+                    if (wall != null) append("document.getElementById('measure').click();point($wall);")
+                    append("}, 800);")
+                }
             }
             if (script.isNotEmpty()) {
                 edt { FileEditorManager.getInstance(project).getEditors(file).filterIsInstance<HomeEditor>().firstOrNull()?.runScript(script) }

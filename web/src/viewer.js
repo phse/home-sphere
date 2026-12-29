@@ -5,6 +5,8 @@
 //   rooms       [{ name, level, position, furniture?, textHeight?, rotation? }] - Beschriftungen im Plan
 //   furniture   ausblendbare Möbel, furnitureLoaded: Promise, wenn sie später kommen
 //   ceilings    Decken (zuschaltbar), layers: [{ name, objects, visible }] - Kategorien/Layer zum Ausblenden
+//   plan        {walls, doors, pieces} mit level: Grundrisse für die Maße im Plan (nur Sweet Home 3D)
+//   unit        Einheit fürs Messen (sonst cm, leer: unbekannt)
 //   cutHeight   (level) => Schnitthöhe im Plan oder null, planFirst: im Plan öffnen (DXF)
 import './passiveWheel.js'
 import * as THREE from 'three'
@@ -12,12 +14,19 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { loadSh3d } from './sh3d.js'
 import { loadIfc } from './ifc.js'
 import { loadDxf } from './dxf.js'
+import { setupPlanOverlay } from './planOverlay.js'
+import { planDrawing } from './planDrawing.js'
+import { setupFreeMeasure } from './freeMeasure.js'
 import { setRenderCallback, state, foregroundColor } from './context.js'
 
 const settings = window.homeSphere || { dark: false, background: '#f7f8fa', format: 'sh3d' }
 state.dark = !!settings.dark
 
 const view = document.getElementById('view')
+// Datei im zugehörigen Programm öffnen; die Funktion setzt das Plugin, wenn die Datei auf der Platte liegt
+const openButton = document.getElementById('open')
+openButton.hidden = !settings.open
+openButton.addEventListener('click', () => settings.open())
 const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setPixelRatio(window.devicePixelRatio)
 view.appendChild(renderer.domElement)
@@ -77,6 +86,7 @@ function resize() {
 window.addEventListener('resize', resize)
 
 let labels = []
+let drawing = null, overlay = null, freeMeasure = null // Maße im Plan (planOverlay.js, freeMeasure.js)
 function render() {
   renderer.render(scene, camera)
   // Raumnamen im Plan; Möbelnamen, die einen schon gezeigten Namen überdecken würden, weglassen (beim Hineinzoomen
@@ -112,6 +122,9 @@ function render() {
     }
     label.element.hidden = !shown
   }
+  drawing?.clear()
+  overlay?.draw()
+  freeMeasure?.draw()
 }
 
 function showMessage(text) {
@@ -176,6 +189,28 @@ function setupLevels(model) {
     return { ...room, element }
   })
   setupLayers(model, () => update())
+  // Maße im Plan: frei messen immer, Wandmaße nur wo Wände bekannt sind (Sweet Home 3D)
+  let currentLevel = model.levels[0]
+  const hasPlan = (model.plan?.walls.length ?? 0) > 0
+  const measure = toggleButton('measure')
+  const dimensions = toggleButton('dimensions')
+  const distance = toggleButton('distance')
+  const plan = { element: view, camera: () => camera, active: () => planMode, level: () => currentLevel, render }
+  drawing = planDrawing(plan)
+  freeMeasure = setupFreeMeasure(model, drawing, plan)
+  // Ein Klick kann nur eins bedeuten: Die beiden Mess-Werkzeuge schalten sich gegenseitig aus
+  distance.addEventListener('change', () => {
+    if (distance.checked && measure.checked) measure.click()
+    freeMeasure.setMeasuring(distance.checked)
+  })
+  if (hasPlan) {
+    overlay = setupPlanOverlay(model.plan, drawing, plan)
+    measure.addEventListener('change', () => {
+      if (measure.checked && distance.checked) distance.click()
+      overlay.setMeasuring(measure.checked)
+    })
+    dimensions.addEventListener('change', () => overlay.setChains(dimensions.checked))
+  }
 
   const update = () => {
     if (planMode && select.value === '' && multiLevel) select.value = String(model.selectedLevel ?? 0)
@@ -196,6 +231,10 @@ function setupLevels(model) {
     previous.disabled = selected <= 0 && (planMode || selected === 0)
     next.disabled = selected >= model.levels.length - 1 || selected < 0 && planMode
     const level = model.levels[Math.max(selected, 0)]
+    if (level !== currentLevel) freeMeasure.reset()
+    currentLevel = level
+    distance.hidden = !planMode
+    measure.hidden = dimensions.hidden = !planMode || !hasPlan
     const cut = planMode && model.cutHeight && level ? model.cutHeight(level) : null
     renderer.localClippingEnabled = cut !== null
     if (cut !== null) cutPlane.constant = cut
@@ -331,7 +370,12 @@ function fit() {
   if (planMode) {
     const { clientWidth: w, clientHeight: h } = view
     const aspect = w / Math.max(h, 1)
-    const half = Math.max(size.z / 2, size.x / 2 / aspect, extent * 0.01) * 1.1
+    // Links und oben Platz für die Maßketten lassen (Pixel), aber nie mehr als ein Drittel des Fensters
+    const margin = overlay?.margin() ?? { left: 0, top: 0 }
+    const mx = Math.min(margin.left / w, 0.33), my = Math.min(margin.top / Math.max(h, 1), 0.33)
+    const half = Math.max(size.z / 2 / (1 - my), size.x / 2 / aspect / (1 - mx), extent * 0.01) * (margin.left ? 1.04 : 1.1)
+    center.x -= half * aspect * mx
+    center.z -= half * my
     Object.assign(orthographic, { left: -half * aspect, right: half * aspect, top: half, bottom: -half, zoom: 1 })
     orthographic.position.set(center.x, bounds.max.y + extent, center.z)
     orthographic.near = extent * 0.01

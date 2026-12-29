@@ -5,8 +5,8 @@
 
     <description><![CDATA[
 <p>
-  Opens home and building plans right in the IDE, in <b>3D</b> and as a <b>plan</b> from above:
-  <b>Sweet Home 3D</b> homes (<b>.sh3d</b>), <b>IFC</b> building models (<b>.ifc</b>, from ArchiCAD, Revit, Allplan,
+  Opens home and building plans right in the IDE, in <b>3D</b> and as a <b>floor plan</b> from above:
+  <b>Sweet Home 3D</b> homes (<b>.sh3d</b>), <b>IFC</b> building models (BIM, <b>.ifc</b>, from ArchiCAD, Revit, Allplan,
   Vectorworks, FreeCAD …) and <b>DXF</b> drawings (<b>.dxf</b>).
 </p>
 <h3>Sweet Home 3D</h3>
@@ -28,6 +28,9 @@
 <ul>
   <li>A view from above, one level at a time, cut at 1.5 m like a floor plan, with the room names.</li>
   <li>Page Up/Down or the arrow buttons step through the levels and keep the zoom.</li>
+  <li><b>Measure</b> between any two points; the ends snap to corners and edges.</li>
+  <li>Sweet Home 3D: <b>dimensions</b> at the edge (hover to see the walls and the place) and a <b>measure mode</b>: point at a
+      wall to see its length, the distances between doors and windows, and the gaps between furniture.</li>
   <li>The view follows when the file is saved again.</li>
 </ul>
 <p>

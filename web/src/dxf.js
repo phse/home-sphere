@@ -36,6 +36,9 @@ export async function loadDxf(fail, settings) {
   return buildDrawing(dxf, settings)
 }
 
+/** Einheit der Zeichnung ($INSUNITS); fehlt sie, zeigt das Messen nur die Zahl. */
+const UNITS = { 1: 'in', 2: 'ft', 4: 'mm', 5: 'cm', 6: 'm' }
+
 export function buildDrawing(dxf, settings = {}) {
   // Farbe 7 (weiß/schwarz) folgt dem Theme; die Linien werden beim Theme-Wechsel umgefärbt
   const foreground = FOREGROUND
@@ -194,7 +197,8 @@ export function buildDrawing(dxf, settings = {}) {
   // Eine flache Zeichnung hat keine sinnvolle 3D-Ansicht
   const bounds = new THREE.Box3().setFromObject(root)
   const flat = bounds.isEmpty() || bounds.max.y - bounds.min.y < 1e-6
-  return { root, levels: [level], rooms, layers: layerList, layersTitle: 'Layers', planFirst: true, planOnly: flat, cutHeight: null }
+  return { root, levels: [level], rooms, layers: layerList, layersTitle: 'Layers', planFirst: true, planOnly: flat, cutHeight: null,
+    unit: UNITS[dxf.header?.$INSUNITS] ?? '' }
 }
 
 /** Bezugspunkt des Texts in % der Textbox (x von links, y von oben). */

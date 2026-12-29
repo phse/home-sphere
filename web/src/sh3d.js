@@ -166,8 +166,14 @@ function buildHome(home, entries) {
   const openingPieces = pieces.filter(p => p.door).map(({ element, level }) => ({
     x: num(element, 'x'), y: num(element, 'y'), angle: num(element, 'angle'),
     width: num(element, 'width'), depth: num(element, 'depth'), height: num(element, 'height'),
-    bottom: level.elevation + num(element, 'elevation'),
+    bottom: level.elevation + num(element, 'elevation'), level, name: element.getAttribute('name'),
   }))
+  // Grundrisse für die Maße im Plan (measure.js)
+  const plan = { walls: [], doors: openingPieces, pieces: pieces.filter(p => !p.door).map(({ element, level }) => ({
+    x: num(element, 'x'), y: num(element, 'y'), angle: num(element, 'angle'),
+    width: num(element, 'width'), depth: num(element, 'depth'), height: num(element, 'height'),
+    elevation: num(element, 'elevation'), level, name: element.getAttribute('name'),
+  })) }
   for (const element of home.querySelectorAll(':scope > wall')) {
     const level = levelOf(element)
     const thickness = num(element, 'thickness', 10)
@@ -182,6 +188,8 @@ function buildHome(home, entries) {
       extendStart: element.hasAttribute('wallAtStart') ? thickness / 2 : 0,
       extendEnd: element.hasAttribute('wallAtEnd') ? thickness / 2 : 0,
     }
+    // Gebogene Wände haben keine gerade Seite zum Messen
+    if (!num(element, 'arcExtent')) plan.walls.push({ ...wall, level })
     const left = surface(element, 'leftSideColor', 'leftSideTexture', 0xe4e1dc, { side: THREE.DoubleSide })
     const right = surface(element, 'rightSideColor', 'rightSideTexture', 0xe4e1dc, { side: THREE.DoubleSide })
     const edges = new THREE.MeshLambertMaterial({ color: 0xe4e1dc, side: THREE.DoubleSide })
@@ -203,7 +211,7 @@ function buildHome(home, entries) {
     })))
 
   const selected = levels.findIndex(level => level.id === home.getAttribute('selectedLevel'))
-  return { root, levels, ceilings, rooms, furniture, furnitureLoaded, hasFurniture: pieces.some(p => !p.door), selectedLevel: Math.max(selected, 0) }
+  return { root, levels: levels.length ? levels : [defaultLevel], ceilings, rooms, furniture, furnitureLoaded, hasFurniture: pieces.some(p => !p.door), selectedLevel: Math.max(selected, 0), plan }
 }
 
 function flat(shape, y, material) {

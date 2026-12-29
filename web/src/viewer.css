@@ -83,3 +83,55 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
 .tooltip { position: absolute; z-index: 20; max-width: 260px; padding: 4px 8px; border: 1px solid var(--border);
   border-radius: 5px; background: var(--panel); color: var(--fg); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   pointer-events: none; white-space: nowrap; }
+
+/* Maße im Plan (planOverlay.js) */
+#dims { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+#dims line { stroke-width: 1; }
+#dims text { font: 11px var(--font); text-anchor: middle; font-variant-numeric: tabular-nums; }
+#dims .edge line { stroke: var(--muted); }
+#dims .edge text { fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+#dims .edge .narrow { fill: var(--muted); font-size: 10px; }
+#dims .edge .start { text-anchor: start; }
+#dims .edge .end { text-anchor: end; }
+#dims .edge-active .strong { stroke: var(--measure); stroke-width: 2; }
+#dims .edge-active .guide { stroke: var(--measure); stroke-dasharray: 4 3; opacity: 0.8; }
+#dims .dim-hit { fill: transparent; pointer-events: all; cursor: default; }
+#dims .wall-highlight { fill: var(--measure); fill-opacity: 0.45; stroke: var(--measure); stroke-width: 1.5; }
+
+/* Der Plan ist in beiden Themes hell, deshalb hier feste Farben (wie bei den Raumnamen) */
+#dims { --measure: #3574f0; }
+#dims .measure line { stroke: #4a4d55; }
+#dims .measure .halo { stroke: #fff; stroke-width: 3; opacity: 0.7; }
+#dims .measure .extension { stroke-dasharray: 2 2; opacity: 0.6; }
+#dims .measure .face { stroke: var(--measure); stroke-width: 1.5; }
+#dims .measure .face.strong { stroke-width: 4; }
+#dims .measure .dim.strong { stroke: var(--measure); stroke-width: 1.5; }
+#dims .measure .object { fill: var(--measure); fill-opacity: 0.16; stroke: var(--measure); stroke-width: 1.5; }
+#dims .chip rect { fill: #fff; fill-opacity: 0.92; }
+#dims .free .chip:not(.active) rect { stroke: #33353b; stroke-opacity: 0.35; }
+#dims .chip text { fill: #33353b; }
+#dims .chip.active rect { fill: var(--measure); fill-opacity: 1; }
+#dims .chip.active text { fill: #fff; font-weight: 600; }
+#measure-info { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; padding: 5px 4px;
+  max-width: calc(100% - 24px); border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--muted);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); white-space: nowrap; overflow: hidden; pointer-events: none; }
+#measure-info span { padding: 0 10px; overflow: hidden; text-overflow: ellipsis; }
+#measure-info span + span { border-left: 1px solid var(--border); }
+#measure-info b { margin-right: 3px; color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+#measure-info .hint { flex: none; }
+#view.measuring canvas, #view.free-measuring canvas { cursor: crosshair; }
+#view.over-measure canvas { cursor: pointer; }
+
+/* Freies Messen */
+#dims.free-measuring .dim-hit { pointer-events: none; }
+#dims .free .halo { stroke: #fff; stroke-width: 4; opacity: 0.75; }
+#dims .free .dim { stroke: #33353b; stroke-width: 1.5; }
+#dims .free.live .dim, #dims .free.hovered .dim, #dims .free.selected .dim { stroke: var(--measure); }
+#dims .free.selected .dim { stroke-width: 2.5; }
+#dims .remove { cursor: pointer; pointer-events: all; }
+#dims .remove circle { fill: #fff; stroke: #c9ccd6; }
+#dims .remove path { fill: none; stroke: #4a4d55; stroke-width: 1.5; stroke-linecap: round; }
+#dims .remove:hover circle { fill: #e5484d; stroke: #e5484d; }
+#dims .remove:hover path { stroke: #fff; }
+#dims .snap rect, #dims .snap circle { fill: #fff; stroke: var(--measure); stroke-width: 2; }
+#dims .snap.free circle, #dims .snap.straight circle { fill: var(--measure); stroke: #fff; stroke-width: 1; }

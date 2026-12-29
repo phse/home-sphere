@@ -17,6 +17,13 @@ Sweet Home 3D is a registered trademark of its owner. This plugin is not affilia
 - **IFC**: storeys as levels, room names from the spaces, categories (walls, slabs, doors, windows, …) to show and hide.
 - **DXF**: lines, polylines with arcs, circles, ellipses, splines, blocks, dimensions and texts with their layers.
 - **Plan**: one level at a time from above, cut at 1.5 m; Page Up/Down steps through the levels and keeps the zoom.
+- **Measure freely** (plan, all formats): click two points; the ends snap to corners and edges, Shift keeps the line
+  straight. A measure stays until you click it and delete it (× or Delete).
+- **Measure walls** (Sweet Home 3D, plan): point at a side of a wall to see its full length, the distances between doors,
+  windows and walls, and the gaps between furniture. Click to keep the dimensions, click elsewhere or press Esc to release.
+- **Dimensions** at the edge of the plan (Sweet Home 3D) in up to four rows: rooms, wall thicknesses and the whole house.
+  Hover one to see its walls and the place in the plan.
+- **Open in Associated Application**: toolbar button for the program your system uses for the file.
 
 ## Build and run
 

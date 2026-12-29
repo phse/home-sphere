@@ -103,6 +103,17 @@ intellijPlatform {
             untilBuild = provider { null }
         }
         changeNotes = """
+            <h3>1.1.0</h3>
+            <ul>
+              <li>Measure walls in the plan of Sweet Home 3D homes: point at a side of a wall to see its full length, the
+                  distances between doors, windows and walls, and the gaps between furniture; click to keep them.</li>
+              <li>Measure freely in the plan of every format: click two points, the ends snap to corners and edges. A
+                  measure stays until you click it and delete it.</li>
+              <li>Dimensions at the edge of the plan in up to four rows: rooms, wall thicknesses and the whole house. Hover one
+                  to see its walls and the place in the plan.</li>
+              <li>Open the file in its associated application from the toolbar.</li>
+              <li>Fix: the plan of homes without levels is cut at 1.5 m too, so doors and windows show as gaps.</li>
+            </ul>
             <h3>1.0.1</h3>
             <ul>
               <li>Plugin description: links to GitHub Sponsors and Ko-fi, and an email address for ideas and bug reports.</li>

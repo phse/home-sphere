@@ -7,6 +7,8 @@
 <body>
   <div id="view"></div>
   <div id="labels"></div>
+  <svg id="dims"></svg>
+  <div id="measure-info" hidden></div>
   <div id="toolbar" class="toolbar">
     <span id="mode" class="segmented">
       <button data-mode="3d" class="on" title="3D view">
@@ -44,8 +46,22 @@
       <div id="layer-panel" class="popup" hidden></div>
     </span>
     <span class="sep"></span>
+    <button id="dimensions" class="icon toggle on" title="Dimensions at the edge (hover to highlight the walls)" hidden>
+      <svg viewBox="0 0 16 16"><path d="M2 4.5h12 M2 2.5v4 M14 2.5v4 M8 3.5v2"/><path class="faint" d="M3 9h10v4.5H3Z"/></svg>
+    </button>
+    <button id="measure" class="icon toggle" title="Measure walls: point at a wall side, click to keep the dimensions" hidden>
+      <svg viewBox="0 0 16 16"><path d="M1.8 10.5 10.5 1.8l3.7 3.7-8.7 8.7Z M4.5 7.8l1.5 1.5 M6.6 5.7l1 1 M8.7 3.6l1.5 1.5"/></svg>
+    </button>
+    <button id="distance" class="icon toggle" title="Measure freely: click two points" hidden>
+      <svg viewBox="0 0 16 16"><path d="M4.4 11.6l7.2-7.2"/><circle cx="3.2" cy="12.8" r="1.7"/><circle cx="12.8" cy="3.2" r="1.7"/></svg>
+    </button>
+    <span class="sep"></span>
     <button id="fit" class="icon" title="Show everything">
       <svg viewBox="0 0 16 16"><path d="M2.5 6V2.5H6 M10 2.5h3.5V6 M13.5 10v3.5H10 M6 13.5H2.5V10"/></svg>
+    </button>
+    <span class="sep"></span>
+    <button id="open" class="icon" title="Open in Associated Application" hidden>
+      <svg viewBox="0 0 16 16"><path d="M9.5 2.5h4v4 M13.5 2.5 8 8 M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3"/></svg>
     </button>
   </div>
   <div id="message"></div>

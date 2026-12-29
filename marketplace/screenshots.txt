@@ -1,6 +1,7 @@
-# Marketplace-Screenshots: bildname: pfad im Demo-Projekt [dark] [plan] [up:n] [layers] [furniture-off]
+# Marketplace-Screenshots: bildname: pfad im Demo-Projekt [dark] [plan] [up:n] [layers] [furniture-off] [free:x1,y1,x2,y2] [wall:x,y]
 01-sh3d: demo-house.sh3d
 02-plan: demo-house.sh3d plan
-03-ifc-dark: demo-house.ifc dark
-04-ifc-categories: demo-house.ifc plan layers
-05-dxf-dark: demo-house.dxf dark
+03-measure: demo-house.sh3d plan free:0.379,0.396,0.553,0.396 free:0.672,0.139,0.672,0.96 wall:0.2,0.07
+04-ifc-dark: demo-house.ifc dark
+05-ifc-categories: demo-house.ifc plan layers
+06-dxf-dark: demo-house.dxf dark

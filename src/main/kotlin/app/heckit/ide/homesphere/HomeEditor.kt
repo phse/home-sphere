@@ -1,12 +1,14 @@
 package app.heckit.ide.homesphere
 
 import com.google.gson.Gson
+import com.intellij.ide.actions.RevealFileAction
 import com.intellij.ide.ui.LafManagerListener
 import com.intellij.openapi.editor.colors.EditorColorsListener
 import com.intellij.openapi.editor.colors.EditorColorsManager
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.openapi.fileEditor.FileEditorState
+import com.intellij.openapi.fileTypes.NativeFileType
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.util.UserDataHolderBase
 import com.intellij.openapi.vfs.VirtualFile
@@ -18,6 +20,8 @@ import com.intellij.ui.JBColor
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.jcef.JBCefApp
 import com.intellij.ui.jcef.JBCefBrowser
+import com.intellij.ui.jcef.JBCefBrowserBase
+import com.intellij.ui.jcef.JBCefJSQuery
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import java.awt.Color
@@ -35,13 +39,20 @@ import javax.swing.SwingConstants
 class HomeEditor(private val file: VirtualFile) : UserDataHolderBase(), FileEditor {
     private val home = ModelFiles(file)
     private val browser: JBCefBrowser? = if (JBCefApp.isSupported()) JBCefBrowser.createBuilder().build() else null
+    /** Knopf „Open in Associated Application“ in der Werkzeugleiste der Seite. */
+    private val openQuery: JBCefJSQuery? = browser?.let { JBCefJSQuery.create(it as JBCefBrowserBase) }
     private val component: JComponent
 
     init {
-        if (browser == null) {
+        if (browser == null || openQuery == null) {
             component = JBLabel("The 3D view needs the embedded browser (JCEF), which this IDE does not provide.", SwingConstants.CENTER)
         } else {
             Disposer.register(this, browser)
+            Disposer.register(this, openQuery)
+            openQuery.addHandler {
+                ApplicationManager.getApplication().invokeLater({ openInAssociatedApplication() }, { !file.isValid })
+                null
+            }
             // Chromiums Kontextmenü (Zurück, Neu laden …) hat im Viewer nichts verloren
             browser.jbCefClient.addContextMenuHandler(NoContextMenu, browser.cefBrowser)
             browser.jbCefClient.addRequestHandler(ViewerResources(::initScript, home::entry), browser.cefBrowser)
@@ -65,6 +76,11 @@ class HomeEditor(private val file: VirtualFile) : UserDataHolderBase(), FileEdit
         browser?.cefBrowser?.executeJavaScript(script, ViewerResources.START_URL, 0)
     }
 
+    /** Wie die IDE-Aktion „Open in Associated Application“: Sweet Home 3D, CAD-Programm … laut Betriebssystem. */
+    private fun openInAssociatedApplication() {
+        RevealFileAction.findLocalFile(file)?.let(NativeFileType::openAssociatedApplication)
+    }
+
     private fun applyTheme() {
         browser?.cefBrowser?.executeJavaScript("window.homeSphereTheme && homeSphereTheme(${themeJson()})", ViewerResources.START_URL, 0)
     }
@@ -76,7 +92,9 @@ class HomeEditor(private val file: VirtualFile) : UserDataHolderBase(), FileEdit
 
     private fun initScript(): String {
         val format = (HomeFormat.of(file) ?: HomeFormat.SH3D).id
-        return "window.homeSphere = Object.assign(${themeJson()}, { format: '$format' });"
+        // Nur Dateien auf der Platte lassen sich an ein anderes Programm geben (nicht z. B. ein Stand aus der Git-Historie)
+        val open = if (openQuery != null && RevealFileAction.findLocalFile(file) != null) "() => { ${openQuery.inject("'open'")} }" else "null"
+        return "window.homeSphere = Object.assign(${themeJson()}, { format: '$format', open: $open });"
     }
 
     /** Theme der IDE für die Seite: Hintergrund wie der Editor, Farben und Schrift wie die übrige Oberfläche. */
